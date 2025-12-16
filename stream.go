@@ -9,7 +9,10 @@ import (
 
 func (m *Mods) setupStreamContext(content string, mod Model) error {
 	cfg := m.Config
-	m.messages = []proto.Message{}
+	// Only reset messages if empty (preserve chat history)
+	if len(m.messages) == 0 {
+		m.messages = []proto.Message{}
+	}
 	if txt := cfg.FormatText[cfg.FormatAs]; cfg.Format && txt != "" {
 		m.messages = append(m.messages, proto.Message{
 			Role:    proto.RoleSystem,

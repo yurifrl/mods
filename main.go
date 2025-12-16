@@ -78,6 +78,11 @@ var (
 		SilenceErrors: true,
 		Example:       randomExample(),
 		RunE: func(cmd *cobra.Command, args []string) error {
+			// T012: Check if chat mode is requested
+			if config.Chat {
+				return runChatMode(cmd.Context(), &config, os.Stdin, os.Stdout)
+			}
+
 			config.Prefix = removeWhitespace(strings.Join(args, " "))
 
 			opts := []tea.ProgramOption{}
@@ -286,6 +291,7 @@ func initFlags() {
 	flags.BoolVar(&config.MCPList, "mcp-list", false, stdoutStyles().FlagDesc.Render(help["mcp-list"]))
 	flags.BoolVar(&config.MCPListTools, "mcp-list-tools", false, stdoutStyles().FlagDesc.Render(help["mcp-list-tools"]))
 	flags.StringArrayVar(&config.MCPDisable, "mcp-disable", nil, stdoutStyles().FlagDesc.Render(help["mcp-disable"]))
+	flags.BoolVar(&config.Chat, "chat", false, stdoutStyles().FlagDesc.Render(help["chat"]))
 	flags.Lookup("prompt").NoOptDefVal = "-1"
 	flags.SortFlags = false
 

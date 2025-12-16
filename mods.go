@@ -118,6 +118,18 @@ type completionOutput struct {
 
 // Init implements tea.Model.
 func (m *Mods) Init() tea.Cmd {
+	// Skip cache ops if already initialized (chat mode reuses Mods instance)
+	if m.Config.cacheWriteToID != "" {
+		return func() tea.Msg {
+			return cacheDetailsMsg{
+				WriteID: m.Config.cacheWriteToID,
+				Title:   m.Config.cacheWriteToTitle,
+				ReadID:  m.Config.cacheReadFromID,
+				API:     m.Config.API,
+				Model:   m.Config.Model,
+			}
+		}
+	}
 	return m.findCacheOpsDetails()
 }
 
@@ -566,7 +578,7 @@ func (m *Mods) findCacheOpsDetails() tea.Cmd {
 			writeID = newConversationID()
 		}
 
-		if !sha1reg.MatchString(writeID) {
+		if m.db != nil && !sha1reg.MatchString(writeID) {
 			convo, err := m.db.Find(writeID)
 			if err != nil {
 				// its a new conversation with a title
@@ -587,6 +599,9 @@ func (m *Mods) findCacheOpsDetails() tea.Cmd {
 }
 
 func (m *Mods) findReadID(in string) (*Conversation, error) {
+	if m.db == nil {
+		return nil, nil
+	}
 	convo, err := m.db.Find(in)
 	if err == nil {
 		return convo, nil

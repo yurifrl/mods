@@ -75,6 +75,7 @@ var help = map[string]string{
 	"mcp-list":          "List all available MCP servers",
 	"mcp-list-tools":    "List all available tools from enabled MCP servers",
 	"mcp-timeout":       "Timeout for MCP server calls, defaults to 15 seconds",
+	"chat":              "Start an interactive chat session",
 }
 
 // Model represents the LLM model used in the API call.
@@ -191,6 +192,8 @@ type Config struct {
 	MCPListTools bool
 	MCPDisable   []string
 	MCPTimeout   time.Duration `yaml:"mcp-timeout" env:"MCP_TIMEOUT"`
+
+	Chat bool
 
 	openEditor                                         bool
 	cacheReadFromID, cacheWriteToID, cacheWriteToTitle string

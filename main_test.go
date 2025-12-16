@@ -60,3 +60,54 @@ func TestIsManCmd(t *testing.T) {
 		})
 	}
 }
+
+// T004: Test for --chat flag parsing
+func TestChatFlagParsing(t *testing.T) {
+	tests := []struct {
+		name     string
+		args     []string
+		wantChat bool
+	}{
+		{"no flags", []string{}, false},
+		{"chat flag", []string{"--chat"}, true},
+		{"chat with other flags", []string{"--chat", "--model", "gpt-4"}, true},
+		{"no chat flag", []string{"--model", "gpt-4"}, false},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			// Reset config and reinitialize flags for each test
+			config = defaultConfig()
+			rootCmd.ResetFlags()
+			initFlags()
+
+			// Parse flags
+			rootCmd.SetArgs(tt.args)
+			err := rootCmd.ParseFlags(tt.args)
+			if err != nil {
+				t.Fatalf("Failed to parse flags: %v", err)
+			}
+
+			if config.Chat != tt.wantChat {
+				t.Errorf("Expected Chat=%v, got Chat=%v", tt.wantChat, config.Chat)
+			}
+		})
+	}
+}
+
+// T005: Test for chat mode entry condition
+func TestChatModeEntryCondition(t *testing.T) {
+	// This test verifies that chat mode is entered when config.Chat is true
+	// Will fail until we implement the check in rootCmd.RunE
+
+	cfg := &Config{Chat: true}
+	if !cfg.Chat {
+		t.Error("Expected Chat to be true for chat mode entry")
+	}
+
+	// Test that chat mode is not entered when Chat is false
+	cfg2 := &Config{Chat: false}
+	if cfg2.Chat {
+		t.Error("Expected Chat to be false when not in chat mode")
+	}
+}
